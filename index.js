@@ -38,6 +38,13 @@ async function run() {
       res.send(result);
     });
 
+    // get article
+
+    app.get('/article', async (req, res) => {
+      const getArticle = articleCollection.find().limit(6);
+      const result = await getArticle.toArray();
+      res.send(result)
+    })
 
 
 
