@@ -28,7 +28,16 @@ async function run() {
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
 
-   
+    const articleCollection = client.db("articleDb").collection("articles");
+
+    //  article post
+    app.post("/article", async (req, res) => {
+      const article = req.body;
+      console.log(article);
+      const result = await articleCollection.insertOne(article);
+      res.send(result);
+    });
+
 
 
 
