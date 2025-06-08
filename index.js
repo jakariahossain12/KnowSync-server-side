@@ -40,32 +40,37 @@ async function run() {
 
     // get article
 
-    app.get('/article', async (req, res) => {
+    app.get("/article", async (req, res) => {
       const getArticle = articleCollection.find().limit(6);
       const result = await getArticle.toArray();
-      res.send(result)
-    })
+      res.send(result);
+    });
 
     // get article all and find with category
 
-    app.get('/article-all', async (req, res) => {
+    app.get("/article-all", async (req, res) => {
       const category = req.query.category;
-      const query = {}
+      const query = {};
       if (category) {
-        query.category=category
+        query.category = category;
       }
       const course = articleCollection.find(query);
       const result = await course.toArray();
-      res.send(result)
-    })
+      res.send(result);
+    });
 
+    // get article all and find with email
 
-
-
-
-
-
-
+    app.get("/my-article", async (req, res) => {
+      const email = req.query.email;
+      const query = {};
+      if (email) {
+        query.email = email;
+      }
+      const course = articleCollection.find(query);
+      const result = await course.toArray();
+      res.send(result);
+    });
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
