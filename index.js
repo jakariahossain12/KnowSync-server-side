@@ -46,6 +46,18 @@ async function run() {
       res.send(result)
     })
 
+    // get article all and find with category
+
+    app.get('/article-all', async (req, res) => {
+      const category = req.query.category;
+      const query = {}
+      if (category) {
+        query.category=category
+      }
+      const course = articleCollection.find(query);
+      const result = await course.toArray();
+      res.send(result)
+    })
 
 
 
