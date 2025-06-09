@@ -107,6 +107,20 @@ async function run() {
       res.send(result);
     });
 
+    // like article =========
+
+    app.patch("/like-article/:id", async (req, res)=>{
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const email = req.body.email;
+      const article = await articleCollection.findOne(query);
+      const alreadyLike = article?.likes.includes(email);
+      const upDateDog = alreadyLike ? { $pull: { likes: email, } } : { $addToSet: { likes: email } };
+      const result = await articleCollection.updateOne(query, upDateDog);
+      res.send({likes:!alreadyLike})
+
+    })
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
