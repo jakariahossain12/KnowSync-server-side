@@ -82,6 +82,20 @@ async function run() {
       res.send(result);
     });
 
+    app.put("/my-article/:id", async (req, res) => {
+      const id = req.params.id;
+      const article = req.body;
+      const query = { _id: new ObjectId(id) };
+      const upDateDog = {
+        $set: article,
+      }
+      const result = await articleCollection.updateOne(query,upDateDog);
+      console.log(res);
+      res.send(result);
+    });
+
+
+
     // delete my article by id
     app.delete("/my-article/:id", async (req, res) => {
       const id = req.params.id;
