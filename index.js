@@ -70,7 +70,7 @@ async function run() {
 
 
     //  article post
-    app.post("/article", async (req, res) => {
+    app.post("/article",verifyToken, async (req, res) => {
       const article = req.body;
       const result = await articleCollection.insertOne(article);
       res.send(result);
@@ -86,7 +86,7 @@ async function run() {
 
     // get article all and find with category
 
-    app.get("/article-all",verifyToken, async (req, res) => {
+    app.get("/article-all", async (req, res) => {
       const category = req.query.category;
       const query = {};
       if (category) {
@@ -99,7 +99,7 @@ async function run() {
 
     // get my article all and find with email
 
-    app.get("/my-article", async (req, res) => {
+    app.get("/my-article",verifyToken, async (req, res) => {
       const email = req.query.email;
       const query = {};
       if (email) {
@@ -118,7 +118,7 @@ async function run() {
       res.send(result);
     });
 
-    app.put("/my-article/:id", async (req, res) => {
+    app.put("/my-article/:id",verifyToken, async (req, res) => {
       const id = req.params.id;
       const article = req.body;
       const query = { _id: new ObjectId(id) };
@@ -130,7 +130,7 @@ async function run() {
     });
 
     // delete my article by id
-    app.delete("/my-article/:id", async (req, res) => {
+    app.delete("/my-article/:id",verifyToken, async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await articleCollection.deleteOne(query);
