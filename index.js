@@ -6,6 +6,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 app.use(cors())
 app.use(express.json())
+const jwt = require("jsonwebtoken");
 
 
 
@@ -23,6 +24,28 @@ const client = new MongoClient(uri, {
   },
 });
 
+
+// jwt token verify ==============
+
+const verifyToken = (req, res, next) => {
+  const token = req.headers.authorization?.split(" ")[1]; // Bearer <token>
+  if (!token) return res.status(401).json({ message: "Unauthorized" });
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    console.log(decoded);
+    req.user = decoded; // attach user to request
+    next();
+  } catch (err) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+};
+
+
+
+
+
+
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
@@ -31,10 +54,24 @@ async function run() {
     const articleCollection = client.db("articleDb").collection("articles");
     const articleComments = client.db("articleDb").collection("comment");
 
+
+    // JWT TOKEN CREATE =============
+    app.post('/jwt-token', async (req, res) => {
+      const email = req.body
+      
+      const token = jwt.sign(email, process.env.JWT_SECRET, { expiresIn: '4h' })
+      console.log(token);
+      res.send({ token :token});
+
+    })
+
+
+
+
+
     //  article post
     app.post("/article", async (req, res) => {
       const article = req.body;
-      console.log(article);
       const result = await articleCollection.insertOne(article);
       res.send(result);
     });
@@ -49,7 +86,7 @@ async function run() {
 
     // get article all and find with category
 
-    app.get("/article-all", async (req, res) => {
+    app.get("/article-all",verifyToken, async (req, res) => {
       const category = req.query.category;
       const query = {};
       if (category) {
@@ -76,10 +113,8 @@ async function run() {
     // get one my article by id
     app.get("/my-article/:id", async (req, res) => {
       const id = req.params.id;
-      console.log(id);
       const query = { _id: new ObjectId(id) };
       const result = await articleCollection.findOne(query);
-      console.log(res);
       res.send(result);
     });
 
@@ -91,18 +126,14 @@ async function run() {
         $set: article,
       };
       const result = await articleCollection.updateOne(query, upDateDog);
-      console.log(res);
       res.send(result);
     });
 
     // delete my article by id
     app.delete("/my-article/:id", async (req, res) => {
       const id = req.params.id;
-      console.log(id);
       const query = { _id: new ObjectId(id) };
       const result = await articleCollection.deleteOne(query);
-
-      console.log(res);
       res.send(result);
     });
 
