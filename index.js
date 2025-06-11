@@ -33,7 +33,7 @@ const verifyToken = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log(decoded);
+    
     req.user = decoded; // attach user to request
     next();
   } catch (err) {
@@ -49,7 +49,7 @@ const verifyToken = (req, res, next) => {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    
 
     const articleCollection = client.db("articleDb").collection("articles");
     const articleComments = client.db("articleDb").collection("comment");
@@ -60,7 +60,7 @@ async function run() {
       const email = req.body
       
       const token = jwt.sign(email, process.env.JWT_SECRET, { expiresIn: '4h' })
-      console.log(token);
+      
       res.send({ token :token});
 
     })
@@ -174,10 +174,7 @@ async function run() {
 
 
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log(
-      "Pinged your deployment. You successfully connected to MongoDB!"
-    );
+    
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
@@ -195,9 +192,9 @@ run().catch(console.dir);
 
 
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+  res.send("Hello World! jakria");
 });
 
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
+  
 });
