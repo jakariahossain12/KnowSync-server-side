@@ -79,7 +79,7 @@ async function run() {
     // get article
 
     app.get("/article", async (req, res) => {
-      const getArticle = articleCollection.find().limit(6);
+      const getArticle = articleCollection.find().sort({create_date:-1}).limit(6);
       const result = await getArticle.toArray();
       res.send(result);
     });
@@ -92,7 +92,9 @@ async function run() {
       if (category) {
         query.category = category;
       }
-      const course = articleCollection.find(query);
+      const course = articleCollection.find(query).sort({
+          create_date: -1,
+        });
       const result = await course.toArray();
       res.send(result);
     });
