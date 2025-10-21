@@ -86,7 +86,9 @@ async function run() {
 
     // get article all and find with category
 
-    app.get("/article-all", async (req, res) => {
+    
+
+    app.get("/category-all", async (req, res) => {
       const category = req.query.category;
       const query = {};
       if (category) {
@@ -99,6 +101,39 @@ async function run() {
       res.send(result);
     });
 
+    app.get("/article-all", async (req, res) => {
+  try {
+    const category = req.query.category;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 6;
+    const skip = (page - 1) * limit;
+
+    const query = category ? { category } : {};
+
+    // Fetch paginated articles
+    const articlesCursor = articleCollection
+      .find(query)
+      .sort({ create_date: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    const articles = await articlesCursor.toArray();
+
+    // Count total articles for pagination
+    const totalCount = await articleCollection.countDocuments(query);
+    const totalPages = Math.ceil(totalCount / limit);
+
+    res.send({
+      articles,
+      totalPages,
+      currentPage: page,
+    });
+  } catch (error) {
+    console.error("Error fetching paginated articles:", error);
+    res.status(500).send({ error: "Internal Server Error" });
+  }
+});
+
     // get my article all and find with email
 
     app.get("/my-article",verifyToken, async (req, res) => {
@@ -107,7 +142,7 @@ async function run() {
       if (email) {
         query.email = email;
       }
-      const course = articleCollection.find(query);
+      const course = articleCollection.find(query).sort({create_date:-1});
       const result = await course.toArray();
       res.send(result);
     });
